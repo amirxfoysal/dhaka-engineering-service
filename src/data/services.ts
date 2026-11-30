@@ -1,4 +1,4 @@
-import { isUploadedMediaUrl } from '../utils/imageUpload';
+import { isUploadedMediaUrl } from '../utils/mediaUrl';
 
 export const BUILT_IN_SERVICE_ICONS = [
   'ac',

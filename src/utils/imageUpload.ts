@@ -1,4 +1,7 @@
 import { apiRequest } from '../api/client';
+import { isCloudinaryUrl } from './mediaUrl';
+
+export { filterUploadedMedia, isCloudinaryUrl, isUploadedMediaUrl } from './mediaUrl';
 
 export const MAX_IMAGE_UPLOAD_BYTES = 300 * 1024;
 export const MAX_IMAGE_UPLOAD_LABEL = '300 KB';
@@ -53,44 +56,6 @@ function assertImageFile(file: File) {
   if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
     throw new Error(formatImageUploadLimitError());
   }
-}
-
-export function isCloudinaryUrl(url: string) {
-  try {
-    const parsed = new URL(url);
-    return parsed.hostname.includes('res.cloudinary.com');
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Section media (service galleries, banners, offers, client logos) should only
- * show images the admin uploaded — not bundled `/images/...` stock presets.
- */
-export function isUploadedMediaUrl(url: string) {
-  const value = url.trim();
-  if (!value) return false;
-  if (value.startsWith('data:')) return false;
-
-  if (isCloudinaryUrl(value)) return true;
-
-  try {
-    const parsed = new URL(value);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
-    // Absolute links to this site's stock image folder still count as presets.
-    if (parsed.pathname.startsWith('/images/')) return false;
-    return true;
-  } catch {
-    // Relative path
-  }
-
-  if (value.startsWith('/images/')) return false;
-  return value.startsWith('/');
-}
-
-export function filterUploadedMedia(urls: string[] | undefined) {
-  return (urls ?? []).map((url) => String(url).trim()).filter(isUploadedMediaUrl);
 }
 
 /** @deprecated Prefer uploadImage for Cloudinary-backed storage. */
