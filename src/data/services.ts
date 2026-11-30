@@ -1,5 +1,3 @@
-import { isUploadedMediaUrl } from '../utils/mediaUrl';
-
 export const BUILT_IN_SERVICE_ICONS = [
   'ac',
   'electrical',
@@ -18,10 +16,27 @@ export function isBuiltInServiceIcon(icon: string): icon is BuiltInServiceIconId
   return (BUILT_IN_SERVICE_ICONS as readonly string[]).includes(icon);
 }
 
+/** Keep this file free of browser-only imports — serverless API loads it directly. */
+function isServiceIconMediaUrl(icon: string) {
+  const value = icon.trim();
+  if (!value || value.startsWith('data:')) return false;
+  if (value.includes('res.cloudinary.com')) return true;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    if (parsed.pathname.startsWith('/images/')) return false;
+    return true;
+  } catch {
+    // Relative path
+  }
+  if (value.startsWith('/images/')) return false;
+  return value.startsWith('/');
+}
+
 export function isCustomServiceIcon(icon: string): boolean {
   // Only treat real uploaded media URLs as custom icons — never arbitrary strings
   // (avoids broken/unknown browser image placeholders for invalid values).
-  return Boolean(icon) && !isBuiltInServiceIcon(icon) && isUploadedMediaUrl(icon);
+  return Boolean(icon) && !isBuiltInServiceIcon(icon) && isServiceIconMediaUrl(icon);
 }
 
 export const SERVICE_ICON_POSITIONS = ['center', 'top', 'right', 'bottom', 'left'] as const;
@@ -416,7 +431,7 @@ export function normalizeCategory(raw: Partial<ServiceCategory> & { id?: string 
     servicesHint: raw.servicesHint?.trim() || seed?.servicesHint || DEFAULT_SERVICES_HINT,
     icon: (() => {
       const rawIcon = String(raw.icon || '').trim();
-      if (isBuiltInServiceIcon(rawIcon) || isUploadedMediaUrl(rawIcon)) return rawIcon;
+      if (isBuiltInServiceIcon(rawIcon) || isServiceIconMediaUrl(rawIcon)) return rawIcon;
       return seed?.icon || 'ac';
     })(),
     iconPosition: normalizeServiceIconPosition(raw.iconPosition ?? seed?.iconPosition),
