@@ -30,7 +30,7 @@ export function OptimizedImage({
   style,
 }: Props) {
   const resolvedLoading = loading ?? (priority ? 'eager' : 'lazy');
-  const fetchPriority = priority ? 'high' : undefined;
+  const fetchPriority: 'high' | undefined = priority ? 'high' : undefined;
   const webp = isLocalRasterPath(src) ? toWebpPath(src) : null;
   const webpSrcSet = bannerSrcSet(src, 'webp');
   const jpgSrcSet = bannerSrcSet(src, 'jpg');
