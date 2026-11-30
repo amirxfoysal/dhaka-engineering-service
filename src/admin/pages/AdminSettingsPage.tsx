@@ -5,6 +5,15 @@ import { useSettings } from '../../context/SettingsContext';
 import {
   DEFAULT_ABOUT_BODY,
   DEFAULT_ABOUT_TITLE,
+  DEFAULT_FOOTER_BOTTOM_SLOGAN,
+  DEFAULT_FOOTER_CONTACT_TITLE,
+  DEFAULT_FOOTER_COPYRIGHT_SUFFIX,
+  DEFAULT_FOOTER_PRIVACY_LABEL,
+  DEFAULT_FOOTER_QUICK_LINKS,
+  DEFAULT_FOOTER_QUICK_LINKS_TITLE,
+  DEFAULT_FOOTER_SERVICE_LINKS,
+  DEFAULT_FOOTER_SERVICES_TITLE,
+  DEFAULT_FOOTER_TERMS_LABEL,
   DEFAULT_PRIVACY_POLICY_BODY,
   DEFAULT_PRIVACY_POLICY_TITLE,
   DEFAULT_TERMS_BODY,
@@ -13,6 +22,7 @@ import {
   DEFAULT_WHY_CHOOSE_ITEMS,
   DEFAULT_WHY_CHOOSE_TITLE,
   WHY_CHOOSE_ICONS,
+  type FooterNavLink,
   type SiteFaqItem,
   type WhyChooseIconId,
   type WhyChooseItem,
@@ -25,6 +35,10 @@ function cloneFaqs(faqs: SiteFaqItem[]) {
 
 function cloneWhyChooseItems(items: WhyChooseItem[]) {
   return items.map((item) => ({ ...item }));
+}
+
+function cloneFooterLinks(links: FooterNavLink[]) {
+  return links.map((link) => ({ ...link }));
 }
 
 const WHY_CHOOSE_ICON_LABELS: Record<WhyChooseIconId, string> = {
@@ -72,6 +86,26 @@ export function AdminSettingsPage() {
   const [contentError, setContentError] = useState('');
   const [contentSuccess, setContentSuccess] = useState('');
 
+  const [footerQuickLinksTitle, setFooterQuickLinksTitle] = useState(
+    settings.footerQuickLinksTitle,
+  );
+  const [footerContactTitle, setFooterContactTitle] = useState(settings.footerContactTitle);
+  const [footerServicesTitle, setFooterServicesTitle] = useState(settings.footerServicesTitle);
+  const [footerQuickLinks, setFooterQuickLinks] = useState<FooterNavLink[]>(() =>
+    cloneFooterLinks(settings.footerQuickLinks),
+  );
+  const [footerServiceLinks, setFooterServiceLinks] = useState<FooterNavLink[]>(() =>
+    cloneFooterLinks(settings.footerServiceLinks),
+  );
+  const [footerBottomSlogan, setFooterBottomSlogan] = useState(settings.footerBottomSlogan);
+  const [footerCopyrightSuffix, setFooterCopyrightSuffix] = useState(
+    settings.footerCopyrightSuffix,
+  );
+  const [footerPrivacyLabel, setFooterPrivacyLabel] = useState(settings.footerPrivacyLabel);
+  const [footerTermsLabel, setFooterTermsLabel] = useState(settings.footerTermsLabel);
+  const [footerError, setFooterError] = useState('');
+  const [footerSuccess, setFooterSuccess] = useState('');
+
   const [displayName, setDisplayName] = useState(credentials.displayName);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -104,6 +138,15 @@ export function AdminSettingsPage() {
     setSiteFaqs(cloneFaqs(settings.siteFaqs));
     setWhyChooseTitle(settings.whyChooseTitle);
     setWhyChooseItems(cloneWhyChooseItems(settings.whyChooseItems));
+    setFooterQuickLinksTitle(settings.footerQuickLinksTitle);
+    setFooterContactTitle(settings.footerContactTitle);
+    setFooterServicesTitle(settings.footerServicesTitle);
+    setFooterQuickLinks(cloneFooterLinks(settings.footerQuickLinks));
+    setFooterServiceLinks(cloneFooterLinks(settings.footerServiceLinks));
+    setFooterBottomSlogan(settings.footerBottomSlogan);
+    setFooterCopyrightSuffix(settings.footerCopyrightSuffix);
+    setFooterPrivacyLabel(settings.footerPrivacyLabel);
+    setFooterTermsLabel(settings.footerTermsLabel);
   }, [settings]);
 
   useEffect(() => {
@@ -144,7 +187,7 @@ export function AdminSettingsPage() {
         servicesPageIntro,
       });
       setBusinessSuccess(
-        'Business settings saved. Helpline, navbar slogan, Services intro, footer, and social links are updated.',
+        'Business settings saved. Helpline, navbar slogan, Services intro, footer contact details, and social links are updated.',
       );
     } catch (err) {
       setBusinessError(err instanceof Error ? err.message : 'Could not save settings.');
@@ -251,14 +294,110 @@ export function AdminSettingsPage() {
     setWhyChooseItems((list) => [...list, { icon: nextIcon, label: '' }]);
   }
 
+  function updateFooterQuickLink(index: number, patch: Partial<FooterNavLink>) {
+    setFooterQuickLinks((list) =>
+      list.map((link, i) => (i === index ? { ...link, ...patch } : link)),
+    );
+  }
+
+  function removeFooterQuickLink(index: number) {
+    setFooterQuickLinks((list) => list.filter((_, i) => i !== index));
+  }
+
+  function addFooterQuickLink() {
+    if (footerQuickLinks.length >= 16) return;
+    setFooterQuickLinks((list) => [...list, { label: '', to: '/' }]);
+  }
+
+  function updateFooterServiceLink(index: number, patch: Partial<FooterNavLink>) {
+    setFooterServiceLinks((list) =>
+      list.map((link, i) => (i === index ? { ...link, ...patch } : link)),
+    );
+  }
+
+  function removeFooterServiceLink(index: number) {
+    setFooterServiceLinks((list) => list.filter((_, i) => i !== index));
+  }
+
+  function addFooterServiceLink() {
+    if (footerServiceLinks.length >= 12) return;
+    setFooterServiceLinks((list) => [...list, { label: '', to: '/services' }]);
+  }
+
+  async function handleFooterSave(e: FormEvent) {
+    e.preventDefault();
+    setFooterError('');
+    setFooterSuccess('');
+
+    const quickLinks = footerQuickLinks
+      .map((link) => ({
+        label: link.label.trim(),
+        to: link.to.trim(),
+      }))
+      .filter((link) => link.label && link.to);
+
+    const serviceLinks = footerServiceLinks
+      .map((link) => ({
+        label: link.label.trim(),
+        to: link.to.trim(),
+      }))
+      .filter((link) => link.label && link.to);
+
+    if (!footerQuickLinksTitle.trim() || !footerContactTitle.trim() || !footerServicesTitle.trim()) {
+      setFooterError('All footer column titles are required.');
+      return;
+    }
+
+    if (quickLinks.length === 0) {
+      setFooterError('Add at least one Quick Link with both a label and path.');
+      return;
+    }
+
+    if (serviceLinks.length === 0) {
+      setFooterError('Add at least one Services link with both a label and path.');
+      return;
+    }
+
+    if (!footerBottomSlogan.trim() || !footerCopyrightSuffix.trim()) {
+      setFooterError('Footer slogan and copyright suffix are required.');
+      return;
+    }
+
+    if (!footerPrivacyLabel.trim() || !footerTermsLabel.trim()) {
+      setFooterError('Privacy and Terms link labels are required.');
+      return;
+    }
+
+    try {
+      await updateSettings({
+        footerQuickLinksTitle: footerQuickLinksTitle.trim(),
+        footerContactTitle: footerContactTitle.trim(),
+        footerServicesTitle: footerServicesTitle.trim(),
+        footerQuickLinks: quickLinks,
+        footerServiceLinks: serviceLinks,
+        footerBottomSlogan: footerBottomSlogan.trim(),
+        footerCopyrightSuffix: footerCopyrightSuffix.trim(),
+        footerPrivacyLabel: footerPrivacyLabel.trim(),
+        footerTermsLabel: footerTermsLabel.trim(),
+      });
+      setFooterQuickLinks(quickLinks);
+      setFooterServiceLinks(serviceLinks);
+      setFooterSuccess('Footer content updated across the site.');
+    } catch (err) {
+      setFooterError(err instanceof Error ? err.message : 'Could not save footer settings.');
+    }
+  }
+
   async function handleBusinessReset() {
     if (!window.confirm('Reset business settings to defaults?')) return;
     try {
       await resetSettings();
       setBusinessError('');
       setContentError('');
+      setFooterError('');
       setBusinessSuccess('Business settings restored to defaults.');
       setContentSuccess('About, FAQ, and Why Choose Us restored to defaults.');
+      setFooterSuccess('Footer content restored to defaults.');
     } catch (err) {
       setBusinessError(err instanceof Error ? err.message : 'Could not reset settings.');
     }
@@ -311,8 +450,8 @@ export function AdminSettingsPage() {
       <div className="admin-settings__header">
         <h2 className="admin-page-title">Settings</h2>
         <p className="admin-settings__subtitle">
-          Manage business contact details, Privacy Policy, Terms and Conditions, homepage About
-          &amp; FAQ copy, social links, and your admin account.
+          Manage business contact details, footer content, Privacy Policy, Terms and Conditions,
+          homepage About &amp; FAQ copy, social links, and your admin account.
         </p>
       </div>
 
@@ -544,6 +683,230 @@ export function AdminSettingsPage() {
         </form>
       </section>
 
+      <section className="admin-card admin-settings__card admin-settings__card--wide">
+        <div className="admin-card__head">
+          <h2>Footer</h2>
+        </div>
+        <form className="admin-settings-form" onSubmit={handleFooterSave}>
+          <div className="admin-settings__section admin-settings__section--footer-headings">
+            <header className="admin-settings__section-head">
+              <h3>Column Titles</h3>
+              <p>
+                Headings for the three footer columns. Brand name, tagline, phone, email, address,
+                and hours still come from Business Profile.
+              </p>
+            </header>
+            <div className="admin-settings__footer-titles">
+              <label>
+                <span>Quick Links title</span>
+                <input
+                  type="text"
+                  value={footerQuickLinksTitle}
+                  onChange={(e) => setFooterQuickLinksTitle(e.target.value)}
+                  placeholder={DEFAULT_FOOTER_QUICK_LINKS_TITLE}
+                />
+              </label>
+              <label>
+                <span>Contact title</span>
+                <input
+                  type="text"
+                  value={footerContactTitle}
+                  onChange={(e) => setFooterContactTitle(e.target.value)}
+                  placeholder={DEFAULT_FOOTER_CONTACT_TITLE}
+                />
+              </label>
+              <label>
+                <span>Services title</span>
+                <input
+                  type="text"
+                  value={footerServicesTitle}
+                  onChange={(e) => setFooterServicesTitle(e.target.value)}
+                  placeholder={DEFAULT_FOOTER_SERVICES_TITLE}
+                />
+              </label>
+            </div>
+          </div>
+
+          <div className="admin-settings__section admin-settings__section--footer-links">
+            <header className="admin-settings__section-head">
+              <h3>Quick Links</h3>
+              <p>
+                Site pages listed in the footer. Use a path like <code>/services</code> or a full
+                URL.
+              </p>
+            </header>
+            <div className="admin-settings__faq-list">
+              {footerQuickLinks.map((link, index) => (
+                <div key={`footer-quick-${index}`} className="admin-settings__faq-item">
+                  <div className="admin-settings__faq-item-head">
+                    <strong>Link {index + 1}</strong>
+                    <button
+                      type="button"
+                      className="admin-settings__faq-remove"
+                      aria-label={`Remove quick link ${index + 1}`}
+                      onClick={() => removeFooterQuickLink(index)}
+                      disabled={footerQuickLinks.length <= 1}
+                    >
+                      <Trash2 size={14} />
+                      Remove
+                    </button>
+                  </div>
+                  <div className="admin-settings__footer-link-row">
+                    <label>
+                      <span>Label</span>
+                      <input
+                        type="text"
+                        value={link.label}
+                        onChange={(e) => updateFooterQuickLink(index, { label: e.target.value })}
+                        placeholder={DEFAULT_FOOTER_QUICK_LINKS[index]?.label || 'Home'}
+                      />
+                    </label>
+                    <label>
+                      <span>Path / URL</span>
+                      <input
+                        type="text"
+                        value={link.to}
+                        onChange={(e) => updateFooterQuickLink(index, { to: e.target.value })}
+                        placeholder={DEFAULT_FOOTER_QUICK_LINKS[index]?.to || '/'}
+                      />
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="admin-settings__faq-add"
+              onClick={addFooterQuickLink}
+              disabled={footerQuickLinks.length >= 16}
+            >
+              <Plus size={15} />
+              Add Quick Link
+            </button>
+          </div>
+
+          <div className="admin-settings__section admin-settings__section--footer-services">
+            <header className="admin-settings__section-head">
+              <h3>Services Links</h3>
+              <p>Links shown in the footer services column.</p>
+            </header>
+            <div className="admin-settings__faq-list">
+              {footerServiceLinks.map((link, index) => (
+                <div key={`footer-service-${index}`} className="admin-settings__faq-item">
+                  <div className="admin-settings__faq-item-head">
+                    <strong>Service {index + 1}</strong>
+                    <button
+                      type="button"
+                      className="admin-settings__faq-remove"
+                      aria-label={`Remove service link ${index + 1}`}
+                      onClick={() => removeFooterServiceLink(index)}
+                      disabled={footerServiceLinks.length <= 1}
+                    >
+                      <Trash2 size={14} />
+                      Remove
+                    </button>
+                  </div>
+                  <div className="admin-settings__footer-link-row">
+                    <label>
+                      <span>Label</span>
+                      <input
+                        type="text"
+                        value={link.label}
+                        onChange={(e) => updateFooterServiceLink(index, { label: e.target.value })}
+                        placeholder={DEFAULT_FOOTER_SERVICE_LINKS[index]?.label || 'AC Service'}
+                      />
+                    </label>
+                    <label>
+                      <span>Path / URL</span>
+                      <input
+                        type="text"
+                        value={link.to}
+                        onChange={(e) => updateFooterServiceLink(index, { to: e.target.value })}
+                        placeholder={
+                          DEFAULT_FOOTER_SERVICE_LINKS[index]?.to || '/services/ac'
+                        }
+                      />
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="admin-settings__faq-add"
+              onClick={addFooterServiceLink}
+              disabled={footerServiceLinks.length >= 12}
+            >
+              <Plus size={15} />
+              Add Service Link
+            </button>
+          </div>
+
+          <div className="admin-settings__section admin-settings__section--footer-bottom">
+            <header className="admin-settings__section-head">
+              <h3>Bottom Bar</h3>
+              <p>Copyright line, legal link labels, and the short slogan at the bottom.</p>
+            </header>
+            <label>
+              <span>Copyright suffix</span>
+              <input
+                type="text"
+                value={footerCopyrightSuffix}
+                onChange={(e) => setFooterCopyrightSuffix(e.target.value)}
+                placeholder={DEFAULT_FOOTER_COPYRIGHT_SUFFIX}
+              />
+              <em className="admin-settings__hint">
+                Shown after “© {new Date().getFullYear()} {'{Business Name}'}.”
+              </em>
+            </label>
+            <div className="admin-settings__footer-titles">
+              <label>
+                <span>Privacy link label</span>
+                <input
+                  type="text"
+                  value={footerPrivacyLabel}
+                  onChange={(e) => setFooterPrivacyLabel(e.target.value)}
+                  placeholder={DEFAULT_FOOTER_PRIVACY_LABEL}
+                />
+              </label>
+              <label>
+                <span>Terms link label</span>
+                <input
+                  type="text"
+                  value={footerTermsLabel}
+                  onChange={(e) => setFooterTermsLabel(e.target.value)}
+                  placeholder={DEFAULT_FOOTER_TERMS_LABEL}
+                />
+              </label>
+            </div>
+            <label>
+              <span>Bottom slogan</span>
+              <input
+                type="text"
+                value={footerBottomSlogan}
+                onChange={(e) => setFooterBottomSlogan(e.target.value)}
+                placeholder={DEFAULT_FOOTER_BOTTOM_SLOGAN}
+              />
+            </label>
+          </div>
+
+          {footerError && <p className="admin-settings__error">{footerError}</p>}
+          {footerSuccess && (
+            <p className="admin-settings__success">
+              <CheckCircle2 size={15} />
+              {footerSuccess}
+            </p>
+          )}
+
+          <div className="admin-settings__actions">
+            <button type="submit" className="btn-primary">
+              <Save size={16} />
+              Save Footer
+            </button>
+          </div>
+        </form>
+      </section>
+
       <div className="admin-settings__grid">
         <section className="admin-card admin-settings__card">
           <div className="admin-card__head">
@@ -572,8 +935,8 @@ export function AdminSettingsPage() {
                   placeholder="Shown under the business name next to the logo"
                 />
                 <em className="admin-settings__hint">
-                  Appears below the business name beside the logo in the top navbar (also used in
-                  the footer and SEO).
+                  Appears below the business name beside the logo in the top navbar, in the footer
+                  brand block, and in SEO.
                 </em>
               </label>
             </div>

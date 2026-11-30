@@ -11,6 +11,13 @@ import { apiRequest } from '../api/client';
 import {
   DEFAULT_ABOUT_BODY,
   DEFAULT_ABOUT_TITLE,
+  DEFAULT_FOOTER_BOTTOM_SLOGAN,
+  DEFAULT_FOOTER_CONTACT_TITLE,
+  DEFAULT_FOOTER_COPYRIGHT_SUFFIX,
+  DEFAULT_FOOTER_PRIVACY_LABEL,
+  DEFAULT_FOOTER_QUICK_LINKS_TITLE,
+  DEFAULT_FOOTER_SERVICES_TITLE,
+  DEFAULT_FOOTER_TERMS_LABEL,
   DEFAULT_HELPLINE_PHONE,
   DEFAULT_PRIVACY_POLICY_BODY,
   DEFAULT_PRIVACY_POLICY_TITLE,
@@ -22,6 +29,8 @@ import {
   DEFAULT_WHATSAPP_PHONE,
   DEFAULT_WHY_CHOOSE_TITLE,
   normalizeExternalUrl,
+  normalizeFooterQuickLinks,
+  normalizeFooterServiceLinks,
   normalizeSiteFaqs,
   normalizeWhyChooseItems,
   type AppSettings,
@@ -57,6 +66,21 @@ function normalizeSettings(data: Partial<AppSettings> | null | undefined): AppSe
     siteFaqs: normalizeSiteFaqs(data?.siteFaqs),
     whyChooseTitle: String(data?.whyChooseTitle || '').trim() || DEFAULT_WHY_CHOOSE_TITLE,
     whyChooseItems: normalizeWhyChooseItems(data?.whyChooseItems),
+    footerQuickLinksTitle:
+      String(data?.footerQuickLinksTitle || '').trim() || DEFAULT_FOOTER_QUICK_LINKS_TITLE,
+    footerContactTitle:
+      String(data?.footerContactTitle || '').trim() || DEFAULT_FOOTER_CONTACT_TITLE,
+    footerServicesTitle:
+      String(data?.footerServicesTitle || '').trim() || DEFAULT_FOOTER_SERVICES_TITLE,
+    footerQuickLinks: normalizeFooterQuickLinks(data?.footerQuickLinks),
+    footerServiceLinks: normalizeFooterServiceLinks(data?.footerServiceLinks),
+    footerBottomSlogan:
+      String(data?.footerBottomSlogan || '').trim() || DEFAULT_FOOTER_BOTTOM_SLOGAN,
+    footerCopyrightSuffix:
+      String(data?.footerCopyrightSuffix || '').trim() || DEFAULT_FOOTER_COPYRIGHT_SUFFIX,
+    footerPrivacyLabel:
+      String(data?.footerPrivacyLabel || '').trim() || DEFAULT_FOOTER_PRIVACY_LABEL,
+    footerTermsLabel: String(data?.footerTermsLabel || '').trim() || DEFAULT_FOOTER_TERMS_LABEL,
   };
 }
 
@@ -158,6 +182,42 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
           patch.whyChooseItems === undefined
             ? settings.whyChooseItems
             : normalizeWhyChooseItems(patch.whyChooseItems),
+        footerQuickLinksTitle:
+          patch.footerQuickLinksTitle === undefined
+            ? settings.footerQuickLinksTitle
+            : patch.footerQuickLinksTitle.trim() || DEFAULT_FOOTER_QUICK_LINKS_TITLE,
+        footerContactTitle:
+          patch.footerContactTitle === undefined
+            ? settings.footerContactTitle
+            : patch.footerContactTitle.trim() || DEFAULT_FOOTER_CONTACT_TITLE,
+        footerServicesTitle:
+          patch.footerServicesTitle === undefined
+            ? settings.footerServicesTitle
+            : patch.footerServicesTitle.trim() || DEFAULT_FOOTER_SERVICES_TITLE,
+        footerQuickLinks:
+          patch.footerQuickLinks === undefined
+            ? settings.footerQuickLinks
+            : normalizeFooterQuickLinks(patch.footerQuickLinks),
+        footerServiceLinks:
+          patch.footerServiceLinks === undefined
+            ? settings.footerServiceLinks
+            : normalizeFooterServiceLinks(patch.footerServiceLinks),
+        footerBottomSlogan:
+          patch.footerBottomSlogan === undefined
+            ? settings.footerBottomSlogan
+            : patch.footerBottomSlogan.trim() || DEFAULT_FOOTER_BOTTOM_SLOGAN,
+        footerCopyrightSuffix:
+          patch.footerCopyrightSuffix === undefined
+            ? settings.footerCopyrightSuffix
+            : patch.footerCopyrightSuffix.trim() || DEFAULT_FOOTER_COPYRIGHT_SUFFIX,
+        footerPrivacyLabel:
+          patch.footerPrivacyLabel === undefined
+            ? settings.footerPrivacyLabel
+            : patch.footerPrivacyLabel.trim() || DEFAULT_FOOTER_PRIVACY_LABEL,
+        footerTermsLabel:
+          patch.footerTermsLabel === undefined
+            ? settings.footerTermsLabel
+            : patch.footerTermsLabel.trim() || DEFAULT_FOOTER_TERMS_LABEL,
       };
 
       const saved = await apiRequest<AppSettings>('/api/settings', {

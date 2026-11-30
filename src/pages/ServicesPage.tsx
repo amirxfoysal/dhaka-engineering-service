@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, MapPinned } from 'lucide-react';
 import { OptimizedImage } from '../components/OptimizedImage';
+import { PageLoader } from '../components/PageLoader';
 import { ServiceIcon } from '../components/ServiceIcon';
 import { PageHeader } from '../components/PageHeader';
 import { useServices } from '../context/ServicesContext';
 import { useSettings } from '../context/SettingsContext';
-import { isCustomServiceIcon } from '../data/services';
+import { isCustomServiceIcon, serviceIconObjectPosition } from '../data/services';
 import {
   DEFAULT_SERVICES_PAGE_INTRO,
   DEFAULT_SERVICES_PAGE_TITLE,
@@ -13,7 +14,7 @@ import {
 import './ServicesPage.css';
 
 export function ServicesPage() {
-  const { categories } = useServices();
+  const { categories, loading: servicesLoading } = useServices();
   const { settings } = useSettings();
   const title = settings.servicesPageTitle?.trim() || DEFAULT_SERVICES_PAGE_TITLE;
   const intro = settings.servicesPageIntro?.trim() || DEFAULT_SERVICES_PAGE_INTRO;
@@ -34,7 +35,9 @@ export function ServicesPage() {
                 {serviceArea}
               </span>
               <span className="services-page__intro-chip is-count">
-                {categories.length} categor{categories.length === 1 ? 'y' : 'ies'}
+                {servicesLoading
+                  ? 'Loading…'
+                  : `${categories.length} categor${categories.length === 1 ? 'y' : 'ies'}`}
               </span>
             </div>
           </div>
@@ -44,42 +47,48 @@ export function ServicesPage() {
           </Link>
         </header>
 
-        <div className="services-grid">
-          {categories.map((cat) => {
-            const hasCustomIcon = isCustomServiceIcon(cat.icon);
-            const cover = hasCustomIcon ? '' : cat.images.find(Boolean) || '';
-            return (
-              <Link key={cat.id} to={`/services/${cat.id}`} className="services-item card">
-                <span className="services-item__media" aria-hidden={!cover}>
-                  {cover ? (
-                    <OptimizedImage
-                      src={cover}
-                      alt=""
-                      width={208}
-                      height={208}
-                      sizes="(min-width: 768px) 104px, 96px"
-                    />
-                  ) : hasCustomIcon ? (
-                    <img
-                      src={cat.icon}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <span className="services-item__media-fallback">
-                      <ServiceIcon type={cat.icon} size={26} />
-                    </span>
-                  )}
-                </span>
-                <span className="services-item__text">
-                  <strong>{cat.name}</strong>
-                  <em>{cat.description}</em>
-                </span>
-              </Link>
-            );
-          })}
-        </div>
+        {servicesLoading ? (
+          <PageLoader label="Loading services…" compact />
+        ) : (
+          <div className="services-grid">
+            {categories.map((cat) => {
+              const hasCustomIcon = isCustomServiceIcon(cat.icon);
+              const cover = hasCustomIcon ? '' : cat.images.find(Boolean) || '';
+              return (
+                <Link key={cat.id} to={`/services/${cat.id}`} className="services-item card">
+                  <span className="services-item__media" aria-hidden={!cover && !hasCustomIcon}>
+                    {cover ? (
+                      <OptimizedImage
+                        src={cover}
+                        alt=""
+                        width={208}
+                        height={208}
+                        sizes="(min-width: 768px) 104px, 96px"
+                      />
+                    ) : hasCustomIcon ? (
+                      <OptimizedImage
+                        src={cat.icon}
+                        alt=""
+                        width={208}
+                        height={208}
+                        sizes="(min-width: 768px) 104px, 96px"
+                        style={{ objectPosition: serviceIconObjectPosition(cat.iconPosition) }}
+                      />
+                    ) : (
+                      <span className="services-item__media-fallback">
+                        <ServiceIcon type={cat.icon} size={26} />
+                      </span>
+                    )}
+                  </span>
+                  <span className="services-item__text">
+                    <strong>{cat.name}</strong>
+                    <em>{cat.description}</em>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

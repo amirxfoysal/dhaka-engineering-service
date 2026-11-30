@@ -177,6 +177,56 @@
   --section-accent: #d97706;
 }
 
+.admin-settings__section--footer-headings {
+  --section-border: #c7d2fe;
+  --section-bg-top: #e0e7ff;
+  --section-bg-bottom: #eef2ff;
+  --section-title: #312e81;
+  --section-accent: #4f46e5;
+}
+
+.admin-settings__section--footer-links {
+  --section-border: #bbf7d0;
+  --section-bg-top: #dcfce7;
+  --section-bg-bottom: #f0fdf4;
+  --section-title: #166534;
+  --section-accent: #16a34a;
+}
+
+.admin-settings__section--footer-services {
+  --section-border: #fbcfe8;
+  --section-bg-top: #fce7f3;
+  --section-bg-bottom: #fdf2f8;
+  --section-title: #9d174d;
+  --section-accent: #db2777;
+}
+
+.admin-settings__section--footer-bottom {
+  --section-border: #cbd5e1;
+  --section-bg-top: #e2e8f0;
+  --section-bg-bottom: #f8fafc;
+  --section-title: #334155;
+  --section-accent: #475569;
+}
+
+.admin-settings__footer-titles,
+.admin-settings__footer-link-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-settings__footer-titles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .admin-settings__footer-titles,
+  .admin-settings__footer-link-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .admin-settings__section--brand {
   --section-border: #c7d2fe;
   --section-bg-top: #e0e7ff;

@@ -21,8 +21,8 @@ createRoot(document.getElementById('root')!).render(
       <ToastProvider>
         <AdminAuthProvider>
           <SettingsProvider>
-            <AppBootGate>
-              <ServicesProvider>
+            <ServicesProvider>
+              <AppBootGate>
                 <BannersProvider>
                   <OffersProvider>
                     <ClientsProvider>
@@ -36,8 +36,8 @@ createRoot(document.getElementById('root')!).render(
                     </ClientsProvider>
                   </OffersProvider>
                 </BannersProvider>
-              </ServicesProvider>
-            </AppBootGate>
+              </AppBootGate>
+            </ServicesProvider>
           </SettingsProvider>
         </AdminAuthProvider>
       </ToastProvider>

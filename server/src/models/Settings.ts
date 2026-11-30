@@ -16,6 +16,14 @@ const whyChooseItemSchema = new Schema(
   { _id: false },
 );
 
+const footerLinkSchema = new Schema(
+  {
+    label: { type: String, required: true },
+    to: { type: String, required: true },
+  },
+  { _id: false },
+);
+
 const settingsSchema = new Schema(
   {
     key: { type: String, required: true, unique: true, default: 'app' },
@@ -44,6 +52,15 @@ const settingsSchema = new Schema(
     siteFaqs: { type: [faqItemSchema], default: [] },
     whyChooseTitle: { type: String, default: '' },
     whyChooseItems: { type: [whyChooseItemSchema], default: [] },
+    footerQuickLinksTitle: { type: String, default: '' },
+    footerContactTitle: { type: String, default: '' },
+    footerServicesTitle: { type: String, default: '' },
+    footerQuickLinks: { type: [footerLinkSchema], default: [] },
+    footerServiceLinks: { type: [footerLinkSchema], default: [] },
+    footerBottomSlogan: { type: String, default: '' },
+    footerCopyrightSuffix: { type: String, default: '' },
+    footerPrivacyLabel: { type: String, default: '' },
+    footerTermsLabel: { type: String, default: '' },
   },
   { timestamps: true },
 );

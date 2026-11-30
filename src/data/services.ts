@@ -1,3 +1,5 @@
+import { isUploadedMediaUrl } from '../utils/imageUpload';
+
 export const BUILT_IN_SERVICE_ICONS = [
   'ac',
   'electrical',
@@ -17,7 +19,9 @@ export function isBuiltInServiceIcon(icon: string): icon is BuiltInServiceIconId
 }
 
 export function isCustomServiceIcon(icon: string): boolean {
-  return Boolean(icon) && !isBuiltInServiceIcon(icon);
+  // Only treat real uploaded media URLs as custom icons — never arbitrary strings
+  // (avoids broken/unknown browser image placeholders for invalid values).
+  return Boolean(icon) && !isBuiltInServiceIcon(icon) && isUploadedMediaUrl(icon);
 }
 
 export const SERVICE_ICON_POSITIONS = ['center', 'top', 'right', 'bottom', 'left'] as const;
@@ -410,7 +414,11 @@ export function normalizeCategory(raw: Partial<ServiceCategory> & { id?: string 
     servicesTitle:
       raw.servicesTitle?.trim() || seed?.servicesTitle || DEFAULT_SERVICES_TITLE,
     servicesHint: raw.servicesHint?.trim() || seed?.servicesHint || DEFAULT_SERVICES_HINT,
-    icon: String(raw.icon || '').trim() || seed?.icon || 'ac',
+    icon: (() => {
+      const rawIcon = String(raw.icon || '').trim();
+      if (isBuiltInServiceIcon(rawIcon) || isUploadedMediaUrl(rawIcon)) return rawIcon;
+      return seed?.icon || 'ac';
+    })(),
     iconPosition: normalizeServiceIconPosition(raw.iconPosition ?? seed?.iconPosition),
     images,
     services: services.length

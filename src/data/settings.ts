@@ -125,6 +125,41 @@ export const DEFAULT_SITE_FAQS: SiteFaqItem[] = [
   },
 ];
 
+export type FooterNavLink = {
+  label: string;
+  to: string;
+};
+
+export const DEFAULT_FOOTER_QUICK_LINKS_TITLE = 'Quick Links';
+export const DEFAULT_FOOTER_CONTACT_TITLE = 'Contact';
+export const DEFAULT_FOOTER_SERVICES_TITLE = 'Services in Dhaka';
+export const DEFAULT_FOOTER_BOTTOM_SLOGAN = 'Smart Service, Smart Dhaka.';
+export const DEFAULT_FOOTER_COPYRIGHT_SUFFIX = 'All rights reserved.';
+export const DEFAULT_FOOTER_PRIVACY_LABEL = 'Privacy Policy';
+export const DEFAULT_FOOTER_TERMS_LABEL = 'Terms and Conditions';
+
+export const DEFAULT_FOOTER_QUICK_LINKS: FooterNavLink[] = [
+  { to: '/', label: 'Home' },
+  { to: '/services', label: 'Services' },
+  { to: '/clients', label: 'Our Clients' },
+  { to: '/book', label: 'Book a Service' },
+  { to: '/bookings', label: 'My Booking' },
+  { to: '/tracking', label: 'Tracking' },
+  { to: '/reviews', label: 'Customer Reviews' },
+  { to: '/review', label: 'Leave a Review' },
+  { to: '/privacy', label: 'Privacy Policy' },
+  { to: '/terms', label: 'Terms and Conditions' },
+];
+
+export const DEFAULT_FOOTER_SERVICE_LINKS: FooterNavLink[] = [
+  { to: '/services/ac', label: 'AC Service & Repair' },
+  { to: '/services/electrical', label: 'Electrical Service' },
+  { to: '/services/lift', label: 'Lift Maintenance' },
+  { to: '/services/appliances', label: 'Home Appliances Repair' },
+  { to: '/services/motor', label: 'Motor Service' },
+  { to: '/services/commercial', label: 'Commercial Engineering' },
+];
+
 export type AppSettings = {
   businessName: string;
   tagline: string;
@@ -164,6 +199,24 @@ export type AppSettings = {
   whyChooseTitle: string;
   /** Why Choose Us items shown on service pages. */
   whyChooseItems: WhyChooseItem[];
+  /** Footer Quick Links column heading. */
+  footerQuickLinksTitle: string;
+  /** Footer Contact column heading. */
+  footerContactTitle: string;
+  /** Footer Services column heading. */
+  footerServicesTitle: string;
+  /** Footer Quick Links list. */
+  footerQuickLinks: FooterNavLink[];
+  /** Footer Services column links. */
+  footerServiceLinks: FooterNavLink[];
+  /** Short slogan in the footer bottom bar. */
+  footerBottomSlogan: string;
+  /** Text after the year + business name in the copyright line. */
+  footerCopyrightSuffix: string;
+  /** Privacy Policy link label in the footer bottom bar. */
+  footerPrivacyLabel: string;
+  /** Terms link label in the footer bottom bar. */
+  footerTermsLabel: string;
 };
 
 export const DEFAULT_HELPLINE_PHONE = '+880 1789-746733';
@@ -195,6 +248,15 @@ export const DEFAULT_SETTINGS: AppSettings = {
   siteFaqs: DEFAULT_SITE_FAQS.map((faq) => ({ ...faq })),
   whyChooseTitle: DEFAULT_WHY_CHOOSE_TITLE,
   whyChooseItems: DEFAULT_WHY_CHOOSE_ITEMS.map((item) => ({ ...item })),
+  footerQuickLinksTitle: DEFAULT_FOOTER_QUICK_LINKS_TITLE,
+  footerContactTitle: DEFAULT_FOOTER_CONTACT_TITLE,
+  footerServicesTitle: DEFAULT_FOOTER_SERVICES_TITLE,
+  footerQuickLinks: DEFAULT_FOOTER_QUICK_LINKS.map((link) => ({ ...link })),
+  footerServiceLinks: DEFAULT_FOOTER_SERVICE_LINKS.map((link) => ({ ...link })),
+  footerBottomSlogan: DEFAULT_FOOTER_BOTTOM_SLOGAN,
+  footerCopyrightSuffix: DEFAULT_FOOTER_COPYRIGHT_SUFFIX,
+  footerPrivacyLabel: DEFAULT_FOOTER_PRIVACY_LABEL,
+  footerTermsLabel: DEFAULT_FOOTER_TERMS_LABEL,
 };
 
 export function normalizeExternalUrl(value: string) {
@@ -239,6 +301,43 @@ export function normalizeWhyChooseItems(raw: unknown): WhyChooseItem[] {
     .slice(0, 6);
 
   return items.length ? items : DEFAULT_WHY_CHOOSE_ITEMS.map((item) => ({ ...item }));
+}
+
+function normalizeInternalPath(value: unknown) {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+  if (/^https?:\/\//i.test(raw)) return raw;
+  return raw.startsWith('/') ? raw : `/${raw}`;
+}
+
+export function normalizeFooterNavLinks(
+  raw: unknown,
+  fallback: FooterNavLink[],
+  max = 16,
+): FooterNavLink[] {
+  if (!Array.isArray(raw)) return fallback.map((link) => ({ ...link }));
+
+  const links = raw
+    .map((item) => {
+      if (!item || typeof item !== 'object') return null;
+      const row = item as { label?: unknown; to?: unknown };
+      const label = String(row.label ?? '').trim();
+      const to = normalizeInternalPath(row.to);
+      if (!label || !to) return null;
+      return { label, to };
+    })
+    .filter((item): item is FooterNavLink => Boolean(item))
+    .slice(0, max);
+
+  return links.length ? links : fallback.map((link) => ({ ...link }));
+}
+
+export function normalizeFooterQuickLinks(raw: unknown): FooterNavLink[] {
+  return normalizeFooterNavLinks(raw, DEFAULT_FOOTER_QUICK_LINKS);
+}
+
+export function normalizeFooterServiceLinks(raw: unknown): FooterNavLink[] {
+  return normalizeFooterNavLinks(raw, DEFAULT_FOOTER_SERVICE_LINKS, 12);
 }
 
 export function phoneDigits(raw: string) {

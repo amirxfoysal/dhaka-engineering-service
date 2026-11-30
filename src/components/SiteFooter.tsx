@@ -4,18 +4,16 @@ import { useSettings } from '../context/SettingsContext';
 import { OptimizedImage } from './OptimizedImage';
 import './SiteFooter.css';
 
-const quickLinks = [
-  { to: '/', label: 'Home' },
-  { to: '/services', label: 'Services' },
-  { to: '/clients', label: 'Our Clients' },
-  { to: '/book', label: 'Book a Service' },
-  { to: '/bookings', label: 'My Booking' },
-  { to: '/tracking', label: 'Tracking' },
-  { to: '/reviews', label: 'Customer Reviews' },
-  { to: '/review', label: 'Leave a Review' },
-  { to: '/privacy', label: 'Privacy Policy' },
-  { to: '/terms', label: 'Terms and Conditions' },
-];
+function FooterLink({ to, label }: { to: string; label: string }) {
+  if (/^https?:\/\//i.test(to)) {
+    return (
+      <a href={to} target="_blank" rel="noreferrer">
+        {label}
+      </a>
+    );
+  }
+  return <Link to={to}>{label}</Link>;
+}
 
 export function SiteFooter() {
   const { settings } = useSettings();
@@ -38,18 +36,18 @@ export function SiteFooter() {
 
         <div className="site-footer__grid">
           <div>
-            <h3>Quick Links</h3>
+            <h3>{settings.footerQuickLinksTitle}</h3>
             <ul>
-              {quickLinks.map((link) => (
-                <li key={link.to}>
-                  <Link to={link.to}>{link.label}</Link>
+              {settings.footerQuickLinks.map((link) => (
+                <li key={`${link.to}-${link.label}`}>
+                  <FooterLink to={link.to} label={link.label} />
                 </li>
               ))}
             </ul>
           </div>
 
           <div>
-            <h3>Contact</h3>
+            <h3>{settings.footerContactTitle}</h3>
             <ul className="site-footer__contact">
               <li>
                 <Phone size={15} strokeWidth={2.2} />
@@ -71,40 +69,27 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h3>Services in Dhaka</h3>
+            <h3>{settings.footerServicesTitle}</h3>
             <ul>
-              <li>
-                <Link to="/services/ac">AC Service & Repair</Link>
-              </li>
-              <li>
-                <Link to="/services/electrical">Electrical Service</Link>
-              </li>
-              <li>
-                <Link to="/services/lift">Lift Maintenance</Link>
-              </li>
-              <li>
-                <Link to="/services/appliances">Home Appliances Repair</Link>
-              </li>
-              <li>
-                <Link to="/services/motor">Motor Service</Link>
-              </li>
-              <li>
-                <Link to="/services/commercial">Commercial Engineering</Link>
-              </li>
+              {settings.footerServiceLinks.map((link) => (
+                <li key={`${link.to}-${link.label}`}>
+                  <FooterLink to={link.to} label={link.label} />
+                </li>
+              ))}
             </ul>
           </div>
         </div>
 
         <div className="site-footer__bottom">
           <p>
-            © {year} {settings.businessName}. All rights reserved.
+            © {year} {settings.businessName}. {settings.footerCopyrightSuffix}
           </p>
           <p className="site-footer__legal">
-            <Link to="/privacy">Privacy Policy</Link>
+            <Link to="/privacy">{settings.footerPrivacyLabel}</Link>
             <span aria-hidden>·</span>
-            <Link to="/terms">Terms and Conditions</Link>
+            <Link to="/terms">{settings.footerTermsLabel}</Link>
             <span aria-hidden>·</span>
-            <span>Smart Service, Smart Dhaka.</span>
+            <span>{settings.footerBottomSlogan}</span>
           </p>
         </div>
       </div>

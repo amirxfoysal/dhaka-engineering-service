@@ -303,6 +303,22 @@ ul {
   min-height: 40vh;
 }
 
+/* Hide raster media until decode finishes — prevents broken/unknown icon flash */
+.media-fade {
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.media-fade.is-loaded {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-fade {
+    transition: none;
+  }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

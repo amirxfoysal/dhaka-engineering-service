@@ -19,7 +19,7 @@ import './HomePage.css';
 export function HomePage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { categories } = useServices();
+  const { categories, loading: servicesLoading } = useServices();
   const { activeBanners } = useBanners();
   const { activeOffers } = useOffers();
   const { reviews } = useReviews();
@@ -102,48 +102,60 @@ export function HomePage() {
           </Link>
         </div>
         <div className="home-services__grid">
-          {filtered.map((cat) => {
-            const hasCustomIcon = isCustomServiceIcon(cat.icon);
-            const cover = hasCustomIcon ? '' : cat.images.find(Boolean) || '';
-            return (
-              <Link
-                key={cat.id}
-                to={`/services/${cat.id}`}
-                className="service-card"
-                onClick={() => showToast(`Opening ${cat.shortName}.`, 'info')}
-              >
-                <span className="service-card__media" aria-hidden={!cover}>
-                  {cover ? (
-                    <OptimizedImage
-                      src={cover}
-                      alt=""
-                      width={320}
-                      height={320}
-                      sizes="(max-width: 767px) 30vw, (max-width: 1023px) 28vw, 160px"
-                    />
-                  ) : (
-                    <span className="service-card__media-fallback">
-                      {hasCustomIcon ? (
-                        <img
+          {servicesLoading
+            ? Array.from({ length: 6 }, (_, index) => (
+                <div
+                  key={`service-skeleton-${index}`}
+                  className="service-card service-card--skeleton"
+                  aria-hidden="true"
+                >
+                  <span className="service-card__media" />
+                  <span className="service-card__label">
+                    <span className="service-card__label-text">&nbsp;</span>
+                  </span>
+                </div>
+              ))
+            : filtered.map((cat) => {
+                const hasCustomIcon = isCustomServiceIcon(cat.icon);
+                const cover = hasCustomIcon ? '' : cat.images.find(Boolean) || '';
+                return (
+                  <Link
+                    key={cat.id}
+                    to={`/services/${cat.id}`}
+                    className="service-card"
+                    onClick={() => showToast(`Opening ${cat.shortName}.`, 'info')}
+                  >
+                    <span className="service-card__media" aria-hidden={!cover && !hasCustomIcon}>
+                      {cover ? (
+                        <OptimizedImage
+                          src={cover}
+                          alt=""
+                          width={320}
+                          height={320}
+                          sizes="(max-width: 767px) 30vw, (max-width: 1023px) 28vw, 160px"
+                        />
+                      ) : hasCustomIcon ? (
+                        <OptimizedImage
                           src={cat.icon}
                           alt=""
-                          loading="lazy"
-                          decoding="async"
+                          width={320}
+                          height={320}
+                          sizes="(max-width: 767px) 30vw, (max-width: 1023px) 28vw, 160px"
                           style={{ objectPosition: serviceIconObjectPosition(cat.iconPosition) }}
                         />
                       ) : (
-                        <ServiceIcon type={cat.icon} size={28} />
+                        <span className="service-card__media-fallback">
+                          <ServiceIcon type={cat.icon} size={28} />
+                        </span>
                       )}
                     </span>
-                  )}
-                </span>
-                <span className="service-card__label">
-                  <span className="service-card__label-text">{cat.shortName}</span>
-                </span>
-              </Link>
-            );
-          })}
-          {filtered.length === 0 && (
+                    <span className="service-card__label">
+                      <span className="service-card__label-text">{cat.shortName}</span>
+                    </span>
+                  </Link>
+                );
+              })}
+          {!servicesLoading && filtered.length === 0 && (
             <p className="home-services__empty">No services match your search.</p>
           )}
         </div>

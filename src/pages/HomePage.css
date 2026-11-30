@@ -131,6 +131,39 @@
   box-shadow: var(--shadow-soft);
 }
 
+.service-card--skeleton {
+  pointer-events: none;
+}
+
+.service-card--skeleton .service-card__media {
+  background: linear-gradient(110deg, #e4ecfb 20%, #f3f7ff 40%, #e4ecfb 60%);
+  background-size: 200% 100%;
+  animation: service-card-shimmer 1.2s ease-in-out infinite;
+}
+
+.service-card--skeleton .service-card__label-text {
+  display: block;
+  width: 62%;
+  margin: 0 auto;
+  border-radius: 4px;
+  background: rgba(6, 90, 221, 0.08);
+}
+
+@keyframes service-card-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-card--skeleton .service-card__media {
+    animation: none;
+  }
+}
+
 .service-card__media {
   position: relative;
   grid-row: 1;

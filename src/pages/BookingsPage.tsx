@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { CheckCircle2, Phone } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
+import { PageLoader } from '../components/PageLoader';
 import { StatusTracker } from '../components/StatusTracker';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
@@ -113,9 +114,7 @@ export function BookingsPage() {
     return (
       <div className="page bookings-page">
         <PageHeader title="My Booking" showBack={false} />
-        <div className="section-pad bookings-empty">
-          <p>Loading your bookings…</p>
-        </div>
+        <PageLoader label="Loading your bookings…" />
       </div>
     );
   }

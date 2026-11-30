@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { BottomNav } from './components/BottomNav';
 import { HelplineSection } from './components/HelplineSection';
+import { PageLoader } from './components/PageLoader';
 import { ScrollToTop } from './components/ScrollToTop';
 import { SiteFooter } from './components/SiteFooter';
 import { SocialMediaSection } from './components/SocialMediaSection';
@@ -45,7 +46,7 @@ const AdminApp = lazy(() =>
 );
 
 function RouteFallback() {
-  return <div className="route-fallback" aria-hidden="true" />;
+  return <PageLoader label="Loading page…" />;
 }
 
 function shouldHideBottomNav(pathname: string) {
@@ -61,7 +62,7 @@ export default function App() {
     return (
       <>
         <Seo />
-        <Suspense fallback={<div className="admin-boot">Loading admin…</div>}>
+        <Suspense fallback={<PageLoader label="Loading admin…" />}>
           <AdminApp />
         </Suspense>
       </>
